@@ -12,19 +12,48 @@ function Signup() {
     const dispatch = useDispatch()
     const { register, handleSubmit } = useForm()
 
+    // const create = async (data) => {
+    //     setError("")
+    //     try {
+    //         const userData = await authService.createAccount(data)
+    //         if (userData) {
+    //             const userData = await authService.getCurrentUser()
+    //             if (userData) dispatch(login({ userData }));
+    //             navigate("/")
+    //         }
+    //     } catch (error) {
+    //         setError(error.message)
+    //     }
+    // }
+
     const create = async (data) => {
-        setError("")
+        setError("");
+
         try {
-            const userData = await authService.createAccount(data)
-            if (userData) {
-                const userData = await authService.getCurrentUser()
-                if (userData) dispatch(login({ userData }));
-                navigate("/")
+            const session = await authService.createAccount(data);
+
+            if (session) {
+                const currentUser = await authService.getCurrentUser();
+
+                if (currentUser) {
+                    // dispatch(login({ userData: currentUser }));
+                    dispatch(
+                        login({
+                            userData: {
+                                $id: currentUser.$id,
+                                name: currentUser.name,
+                                email: currentUser.email,
+                            },
+                        })
+                    )
+                }
+
+                navigate("/");
             }
         } catch (error) {
-            setError(error.message)
+            setError(error.message);
         }
-    }
+    };
 
     return (
         <div className="flex items-center justify-center">

@@ -20,9 +20,21 @@ const Login = () => {
 
     try {
       const session = await authService.login(data)
+      console.log("Session:", session)
+
       if (session) {
         const userData = await authService.getCurrentUser()
-        if (userData) dispatch(authLogin({ userData }));
+        console.log("User Data:", userData)
+        // if (userData) dispatch(authLogin({ userData }));
+        dispatch(
+          authLogin({
+            userData: {
+              $id: userData.$id,
+              name: userData.name,
+              email: userData.email,
+            },
+          })
+        )
         navigate("/")
       }
 
@@ -38,7 +50,7 @@ const Login = () => {
     >
       <div className={`mx-auto w-full max-w-lg bg-gray-100 rounded-xl p-10 border border-black/10`}>
         <div className="mb-2 flex justify-center">
-          <span className="inline-block w-full max-w-[100px]">
+          <span className="inline-block w-full max-w-25">
             <Logo width="100%" />
           </span>
         </div>

@@ -18,38 +18,70 @@ export default function PostForm({ post }) {
     const navigate = useNavigate();
     const userData = useSelector((state) => state.auth.userData);
 
+    // const submit = async (data) => {
+    //     if (post) {
+    //         const file = data.image[0] ? await appwriteService.uploadFile(data.image[0]) : null;
+
+    //         if (file) {
+    //             await appwriteService.deleteFile(post.featuredImage);
+    //         }
+
+    //         const dbPost = await appwriteService.updatePost(post.$id, {
+    //             ...data,
+    //             featuredImage: file ? file.$id : undefined,
+    //         });
+
+    //         if (dbPost) {
+    //             navigate(`/post/${dbPost.$id}`);
+    //         }
+    //     } else {
+    //         const file = await appwriteService.uploadFile(data.image[0]);
+    //         if(!data.image?.[0]) return;
+
+    //         if (file) {
+    //             const fileId = file.$id;
+    //             data.featuredImage = fileId;
+    //             const dbPost = await appwriteService.createPost({ ...data, userId: userData.$id });
+
+    //             if (dbPost) {
+    //                 navigate(`/post/${dbPost.$id}`);
+    //             }
+    //         }
+    //     }
+    // };
+
     const submit = async (data) => {
-        if (post) {
-            const file = data.image[0] ? await appwriteService.uploadFile(data.image[0]) : null;
+    try {
+        console.log("Form Data:", data);
 
-            if (file) {
-                await appwriteService.deleteFile(post.featuredImage);
-            }
+        const file = await appwriteService.uploadFile(data.image[0]);
 
-            const dbPost = await appwriteService.updatePost(post.$id, {
-                ...data,
-                featuredImage: file ? file.$id : undefined,
-            });
+        console.log("Uploaded File:", file);
 
-            if (dbPost) {
-                navigate(`/post/${dbPost.$id}`);
-            }
-        } else {
-            // const file = await appwriteService.uploadFile(data.image[0]);
-            if(!data.image?.[0]) return;
-
-            if (file) {
-                const fileId = file.$id;
-                data.featuredImage = fileId;
-                const dbPost = await appwriteService.createPost({ ...data, userId: userData.$id });
-
-                if (dbPost) {
-                    navigate(`/post/${dbPost.$id}`);
-                }
-            }
+        if (!file) {
+            alert("File upload failed");
+            return;
         }
-    };
 
+        const dbPost = await appwriteService.createPost({
+            ...data,
+            featuredImage: file.$id,
+            userId: userData.$id,
+        });
+
+        console.log("Created Post:", dbPost);
+
+        if (dbPost) {
+            navigate(`/post/${dbPost.$id}`);
+        }
+
+    } catch (error) {
+        console.error(error);
+    }
+};
+    
+    
+    
     const slugTransform = useCallback((value) => {
         if (value && typeof value === "string")
             return value

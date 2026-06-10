@@ -89,7 +89,7 @@ VITE_TINYMCE_API_KEY=TINYMCE_API_KEY
 Clone the repository:
 
 ```bash
-git clone https://github.com/tawhidtasin77/blog-app.git
+git clone https://github.com/tawhidtasin77/Blog-App.git
 ```
 
 Navigate to the project directory:
